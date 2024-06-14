@@ -4,23 +4,42 @@ import * as borsh from "@coral-xyz/borsh" // eslint-disable-line @typescript-esl
 import { PROGRAM_ID } from "../programId"
 
 export interface RemoveLiquidityArgs {
-  shares: BN
+  nonce: number
+  initPcAmount: BN
 }
 
 export interface RemoveLiquidityAccounts {
   pool: PublicKey
-  liquidityProviderAccount: PublicKey
-  mintTokenOne: PublicKey
-  poolTokenAccountOne: PublicKey
-  userTokenAccountOne: PublicKey
-  user: PublicKey
-  rent: PublicKey
-  systemProgram: PublicKey
+  /** CHECK */
+  globalAccount: PublicKey
+  ammProgram: PublicKey
   tokenProgram: PublicKey
   associatedTokenProgram: PublicKey
+  systemProgram: PublicKey
+  sysvarRent: PublicKey
+  amm: PublicKey
+  ammAuthority: PublicKey
+  ammOpenOrders: PublicKey
+  lpMint: PublicKey
+  coinMint: PublicKey
+  pcMint: PublicKey
+  coinVault: PublicKey
+  pcVault: PublicKey
+  targetOrders: PublicKey
+  ammConfig: PublicKey
+  feeDestination: PublicKey
+  marketProgram: PublicKey
+  market: PublicKey
+  userWallet: PublicKey
+  userTokenCoin: PublicKey
+  userTokenPc: PublicKey
+  userTokenLp: PublicKey
 }
 
-export const layout = borsh.struct([borsh.u64("shares")])
+export const layout = borsh.struct([
+  borsh.u8("nonce"),
+  borsh.u64("initPcAmount"),
+])
 
 export function removeLiquidity(
   args: RemoveLiquidityArgs,
@@ -29,29 +48,40 @@ export function removeLiquidity(
 ) {
   const keys: Array<AccountMeta> = [
     { pubkey: accounts.pool, isSigner: false, isWritable: true },
-    {
-      pubkey: accounts.liquidityProviderAccount,
-      isSigner: false,
-      isWritable: true,
-    },
-    { pubkey: accounts.mintTokenOne, isSigner: false, isWritable: true },
-    { pubkey: accounts.poolTokenAccountOne, isSigner: false, isWritable: true },
-    { pubkey: accounts.userTokenAccountOne, isSigner: false, isWritable: true },
-    { pubkey: accounts.user, isSigner: true, isWritable: true },
-    { pubkey: accounts.rent, isSigner: false, isWritable: false },
-    { pubkey: accounts.systemProgram, isSigner: false, isWritable: false },
+    { pubkey: accounts.globalAccount, isSigner: false, isWritable: true },
+    { pubkey: accounts.ammProgram, isSigner: false, isWritable: false },
     { pubkey: accounts.tokenProgram, isSigner: false, isWritable: false },
     {
       pubkey: accounts.associatedTokenProgram,
       isSigner: false,
       isWritable: false,
     },
+    { pubkey: accounts.systemProgram, isSigner: false, isWritable: false },
+    { pubkey: accounts.sysvarRent, isSigner: false, isWritable: false },
+    { pubkey: accounts.amm, isSigner: false, isWritable: true },
+    { pubkey: accounts.ammAuthority, isSigner: false, isWritable: false },
+    { pubkey: accounts.ammOpenOrders, isSigner: false, isWritable: true },
+    { pubkey: accounts.lpMint, isSigner: false, isWritable: true },
+    { pubkey: accounts.coinMint, isSigner: false, isWritable: true },
+    { pubkey: accounts.pcMint, isSigner: false, isWritable: true },
+    { pubkey: accounts.coinVault, isSigner: false, isWritable: true },
+    { pubkey: accounts.pcVault, isSigner: false, isWritable: true },
+    { pubkey: accounts.targetOrders, isSigner: false, isWritable: true },
+    { pubkey: accounts.ammConfig, isSigner: false, isWritable: true },
+    { pubkey: accounts.feeDestination, isSigner: false, isWritable: true },
+    { pubkey: accounts.marketProgram, isSigner: false, isWritable: false },
+    { pubkey: accounts.market, isSigner: false, isWritable: true },
+    { pubkey: accounts.userWallet, isSigner: true, isWritable: true },
+    { pubkey: accounts.userTokenCoin, isSigner: false, isWritable: true },
+    { pubkey: accounts.userTokenPc, isSigner: false, isWritable: true },
+    { pubkey: accounts.userTokenLp, isSigner: false, isWritable: true },
   ]
   const identifier = Buffer.from([80, 85, 209, 72, 24, 206, 177, 108])
   const buffer = Buffer.alloc(1000)
   const len = layout.encode(
     {
-      shares: args.shares,
+      nonce: args.nonce,
+      initPcAmount: args.initPcAmount,
     },
     buffer
   )
